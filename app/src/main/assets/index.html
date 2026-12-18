@@ -28,7 +28,37 @@ input[type=range]{width:100%;accent-color:var(--cyan)}select,input[type=text]{wi
 .badge{font-size:10px;color:#63e8ff;border:1px solid #23647b;padding:4px 7px;border-radius:99px}
 footer{padding:20px;text-align:center;color:#7187a5;font-size:11px}
 @media(max-width:800px){main{grid-template-columns:1fr;padding:10px}.preview{min-height:220px}canvas{max-height:52vh}header{height:58px}}
-.tabbar{display:flex;gap:7px;overflow-x:auto;padding:10px 14px;background:#080e1bea;border-bottom:1px solid var(--line);position:sticky;top:64px;z-index:4}.tab{white-space:nowrap;background:#0d1a2d;border-color:#203b5d;color:#a9c4e2}.tab.active{background:linear-gradient(100deg,#0878df,#16b8e7);border:0;color:#00101e}.toolpage{grid-column:1/-1;min-height:340px}.toolpage[hidden]{display:none!important}@media(max-width:800px){.tabbar{top:58px}}input[type=color]{width:100%;height:38px;background:#081326;border:1px solid #2a4567;border-radius:8px;padding:3px}.tabbar{scrollbar-width:thin}</style></head>
+.tabbar{display:flex;gap:7px;overflow-x:auto;padding:10px 14px;background:#080e1bea;border-bottom:1px solid var(--line);position:sticky;top:64px;z-index:4}.tab{white-space:nowrap;background:#0d1a2d;border-color:#203b5d;color:#a9c4e2}.tab.active{background:linear-gradient(100deg,#0878df,#16b8e7);border:0;color:#00101e}.toolpage{grid-column:1/-1;min-height:340px}.toolpage[hidden]{display:none!important}@media(max-width:800px){.tabbar{top:58px}}input[type=color]{width:100%;height:38px;background:#081326;border:1px solid #2a4567;border-radius:8px;padding:3px}.tabbar{scrollbar-width:thin}
+/* Pro mobile editing workspace */
+#page-general{padding:0!important;background:#07090d;border:0!important}
+.pro-editor{--pe-bg:#090b10;--pe-panel:#151920;--pe-line:#272d36;background:var(--pe-bg);color:#f4f6fa;border:1px solid #252a33;border-radius:14px;overflow:hidden;min-height:calc(100vh - 150px);display:flex;flex-direction:column}
+.pro-top{height:58px;display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--pe-line);background:#101319}
+.pro-top b{font-size:14px;letter-spacing:1px}.pro-top b span{color:#53d9ff}.pro-top small{display:block;font-size:9px;color:#9ca6b4;letter-spacing:1.5px;margin-top:3px}
+.pro-top .round,.pro-transport button{background:#202630;border:1px solid #343c48;border-radius:10px;color:white;padding:8px 12px}
+.top-actions{margin-left:auto;display:flex;gap:6px}.top-actions select{background:#202630;color:white;border:1px solid #3a424f;border-radius:9px;padding:8px}
+.pro-preview-wrap{background:#050609;padding:10px;display:grid;place-items:center;min-height:250px}
+.pro-preview{width:min(100%,360px);aspect-ratio:9/16;max-height:42vh;background:#11151c;border-radius:5px;display:grid;place-items:center;overflow:hidden;position:relative}
+.pro-preview img,.pro-preview video{width:100%;height:100%;object-fit:contain}.preview-empty{text-align:center;color:#aab3c0;display:grid;gap:8px;padding:20px}.preview-empty div{font-size:32px}.preview-empty small{font-size:11px}
+.pro-transport{height:42px;display:flex;align-items:center;gap:10px;padding:4px 12px;background:#0c0f14;border-bottom:1px solid var(--pe-line)}
+.pro-transport button{padding:5px 10px}.pro-transport #gTimecode{font-size:11px;color:#aeb8c6;margin-left:auto}.pro-transport .play-round{font-size:16px;border-radius:50%;width:34px;height:34px}
+.timeline-head{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#11151b;font-size:12px}.timeline-head span{color:#9aa5b3}.timeline-head button{margin-left:auto;padding:6px 10px}
+.timeline-scroll{position:relative;overflow-x:auto;background:#080b10;padding:8px 0 14px;min-height:185px}
+.timeline-ruler{display:flex;justify-content:space-between;padding:0 12px 8px 74px;color:#788493;font-size:10px;min-width:600px}
+.track-row{display:flex;align-items:center;min-height:43px;border-top:1px solid #1c222b;position:relative;min-width:600px}
+.track-row>label{width:66px;flex:none;padding-left:12px;font-size:9px;letter-spacing:1px;color:#96a2b2}
+.track{display:flex;align-items:center;gap:3px;min-height:38px;flex:1;overflow:visible;position:relative;padding-right:12px}
+.track-placeholder{color:#8591a1;font-size:11px;background:#1a2029;padding:9px 12px;border-radius:6px;min-width:180px}
+.clip-block{height:34px;min-width:72px;max-width:220px;flex:1;border-radius:5px;overflow:hidden;background:#263b55;border:1px solid #4a759c;position:relative}
+.clip-block img{width:100%;height:100%;object-fit:cover;opacity:.85}.clip-block span{position:absolute;left:4px;bottom:2px;font-size:9px;text-shadow:0 1px 3px #000}
+.audio-track .clip-block{background:#244b43;border-color:#3a9b7d}.text-track .clip-block{background:#44346a;border-color:#8664ca}
+.playhead{position:absolute;left:74px;top:27px;bottom:0;width:2px;background:#f4f7fb;z-index:3;pointer-events:none}.playhead:before{content:'';position:absolute;top:-3px;left:-4px;width:10px;height:10px;background:#fff;border-radius:50%}
+.tool-strip{display:flex;gap:7px;overflow-x:auto;padding:10px;background:#11151b;border-top:1px solid #252c36;scrollbar-width:thin}
+.tool-strip button{min-width:62px;display:flex;flex-direction:column;align-items:center;gap:5px;background:#1b222c;border:1px solid #303a48;border-radius:11px;padding:9px 7px;font-size:19px}
+.tool-strip small{font-size:9px;color:#c0cad7;white-space:nowrap}
+.tool-panel{padding:12px;background:#10151d;border-top:1px solid #252c36;min-height:94px;font-size:12px}.tool-panel p{color:#9eabbc;line-height:1.5;margin:6px 0}
+.tool-panel .control{margin:10px 0}.tool-panel input,.tool-panel select{max-width:100%}
+@media(min-width:850px){.pro-editor{min-height:calc(100vh - 150px)}.pro-preview-wrap{min-height:360px}.pro-preview{max-height:48vh;width:260px}.timeline-scroll{min-height:210px}}
+</style></head>
 <body>
 <header><div><div class="brand">CREATIFY <b>AI</b> <span class="badge">STUDIO</span></div><div class="tag">MAKE EVERY BEAT HIT.</div></div><div class="row"><button id="previewBtn">▶ Preview</button><button class="primary" id="exportBtn">Export video</button></div></header>
 <nav class="tabbar" role="tablist" aria-label="CREATIFY sections">
@@ -89,37 +119,19 @@ footer{padding:20px;text-align:center;color:#7187a5;font-size:11px}
 <div class="row"><button class="primary" id="videoGenerate">Generate AI video</button><button id="videoCopy">Copy prompt</button></div>
 <p class="small" id="videoStatus">Real image-to-video generation needs the Wan2GP/Kaggle model backend. No fake generation will be shown.</p>
 </section>
-<section class="panel toolpage" id="page-general" hidden>
-<h2>🎛️ General Video Editor <span class="badge">MANUAL WORKSPACE</span></h2>
-<p class="small">Manual controls for your clips. Adjust the preview, then export from the main editor. Some advanced tools require dedicated AI/video processing engines.</p>
-<div class="row" style="margin:10px 0">
-<label class="filebtn">＋ Import video/photo<input id="generalMedia" type="file" accept="video/*,image/*" multiple></label>
-<label class="filebtn">♫ Import audio<input id="generalAudio" type="file" accept="audio/*"></label>
+<section class="toolpage" id="page-general" hidden>
+<div class="pro-editor">
+  <div class="pro-top"><button id="gBack" class="round">✕</button><div><b>CREATIFY <span>STUDIO</span></b><small>GENERAL VIDEO EDITOR</small></div><div class="top-actions"><select id="gResolution"><option>1080P</option><option>720P</option><option>4K</option></select><button class="primary" id="gExport">Export</button></div></div>
+  <div class="pro-preview-wrap"><div class="pro-preview" id="gPreview"><div class="preview-empty"><div>▶</div><b>Your preview appears here</b><small>Import photos or videos to start editing</small></div></div></div>
+  <div class="pro-transport"><button id="gUndo" title="Undo">↶</button><button id="gRedo" title="Redo">↷</button><span id="gTimecode">00:00 / 00:00</span><button id="gPlay" class="play-round">▶</button><button id="gMute">🔊</button><button id="gFullscreen">⛶</button></div>
+  <div class="timeline-head"><b>Timeline</b><span id="gClipCount">0 clips</span><button id="gAddClip">＋ Add</button></div>
+  <div class="timeline-scroll" id="gTimelineScroll"><div class="timeline-ruler" id="gRuler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span></div><div class="track-row"><label>VIDEO</label><div class="track" id="gVideoTrack"><span class="track-placeholder">＋ Add video / photo</span></div></div><div class="track-row"><label>♫ AUDIO</label><div class="track audio-track" id="gAudioTrack"><span class="track-placeholder">＋ Add music</span></div></div><div class="track-row"><label>T TEXT</label><div class="track text-track" id="gTextTrack"><span class="track-placeholder">＋ Add text</span></div></div><div class="playhead" id="gPlayhead"></div></div>
+  <div class="tool-strip">
+    <button data-tool="media">▧<small>Media</small></button><button data-tool="audio">♫<small>Audio</small></button><button data-tool="text">T<small>Text</small></button><button data-tool="trim">✂<small>Trim</small></button><button data-tool="effects">✦<small>Effects</small></button><button data-tool="filters">◐<small>Filters</small></button><button data-tool="adjust">☷<small>Adjust</small></button><button data-tool="chroma">▧<small>Chroma</small></button><button data-tool="removebg">✧<small>Remove BG</small></button><button data-tool="speed">◷<small>Speed</small></button>
+  </div>
+  <div class="tool-panel" id="gToolPanel"><b>Start editing</b><p>Choose a tool below. Import media to create tracks in the timeline.</p></div>
+  <input id="gProMedia" type="file" accept="video/*,image/*" multiple hidden><input id="gProAudio" type="file" accept="audio/*" multiple hidden>
 </div>
-<div class="row">
-<div class="stat" id="generalAssetCount">0 imported assets</div>
-<div class="stat">Project: vertical 9:16</div>
-</div>
-<h3>Clip controls</h3>
-<div class="control"><label>Playback speed <span id="gSpeedVal">1.0×</span></label><input id="gSpeed" type="range" min=".25" max="3" step=".05" value="1"></div>
-<div class="control"><label>Brightness <span id="gBrightVal">100%</span></label><input id="gBright" type="range" min="0" max="200" value="100"></div>
-<div class="control"><label>Contrast <span id="gContrastVal">100%</span></label><input id="gContrast" type="range" min="0" max="200" value="100"></div>
-<div class="control"><label>Saturation <span id="gSatVal">100%</span></label><input id="gSat" type="range" min="0" max="200" value="100"></div>
-<div class="control"><label>Blur <span id="gBlurVal">0px</span></label><input id="gBlur" type="range" min="0" max="12" value="0"></div>
-<div class="control"><label>Rotate</label><select id="gRotate"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div>
-<h3>Chroma Key / Green Screen</h3>
-<div class="control"><label>Key colour</label><select id="keyColor"><option value="green">Green screen</option><option value="blue">Blue screen</option><option value="custom">Custom colour</option></select></div>
-<div class="control"><label>Custom key colour</label><input id="customKey" type="color" value="#00ff00"></div>
-<div class="control"><label>Key strength <span id="keyStrengthVal">35%</span></label><input id="keyStrength" type="range" min="0" max="100" value="35"></div>
-<div class="control"><label>Edge softness <span id="keySoftVal">20%</span></label><input id="keySoft" type="range" min="0" max="100" value="20"></div>
-<div class="control"><label>Background fill</label><input id="keyBg" type="color" value="#101a2e"></div>
-<button id="applyChroma" class="primary">Apply chroma key to preview</button>
-<p class="small" id="chromaNote">Chroma key removes a selected flat colour. It is not AI subject/background segmentation.</p>
-<h3>Text, crop & effects</h3>
-<div class="control"><label>Text overlay</label><input id="gText" type="text" placeholder="Add title or caption" style="width:100%;padding:10px;border-radius:9px;background:#081326;color:white;border:1px solid #2a4567"></div>
-<div class="control"><label>Text size <span id="gTextSizeVal">48px</span></label><input id="gTextSize" type="range" min="18" max="100" value="48"></div>
-<div class="control"><label>Preset effect</label><select id="gFilter"><option value="none">None</option><option value="grayscale(1)">Black & white</option><option value="sepia(1)">Sepia</option><option value="hue-rotate(90deg)">Neon hue</option><option value="saturate(2)">Vivid</option><option value="contrast(1.5)">High contrast</option></select></div>
-<div class="row"><button id="applyGeneral">Apply manual settings</button><button id="resetGeneral">Reset settings</button></div>
 </section>
 <section class="panel toolpage" id="page-effects" hidden>
 <h2>⚡ Effects & Transitions</h2>
@@ -229,5 +241,59 @@ const oldDrawFrame=drawFrame;
 drawFrame=function(t){oldDrawFrame(t);if(gSettings.text){ctx.save();ctx.textAlign='center';ctx.font='bold '+gSettings.textSize+'px Arial';ctx.fillStyle='white';ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.fillText(gSettings.text,canvas.width/2,canvas.height*.82,canvas.width-50);ctx.restore()}};
 $('generalAssetCount').textContent=assets.length+' imported assets';
 updateStats();drawFrame(0);
+})();
+
+// CapCut-inspired General Editor workspace
+(()=>{
+const $=id=>document.getElementById(id); if(!$('gProMedia')) return;
+let clips=[], audios=[], activeUrl=null, isPlaying=false;
+const fmt=n=>{n=Math.max(0,Math.floor(n));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
+function drawTracks(){
+ const vt=$('gVideoTrack'),at=$('gAudioTrack');vt.innerHTML='';at.innerHTML='';
+ clips.forEach((c,i)=>{const d=document.createElement('div');d.className='clip-block';if(c.type==='image'){const im=document.createElement('img');im.src=c.url;d.append(im)}else{d.style.background='linear-gradient(90deg,#314c69,#1c2d43)'}const sp=document.createElement('span');sp.textContent=c.name;d.append(sp);d.onclick=()=>showClip(c);vt.append(d)});
+ audios.forEach(a=>{const d=document.createElement('div');d.className='clip-block';const sp=document.createElement('span');sp.textContent='♫ '+a.name;d.append(sp);at.append(d)});
+ if(!clips.length)vt.innerHTML='<span class="track-placeholder">＋ Add video / photo</span>';
+ if(!audios.length)at.innerHTML='<span class="track-placeholder">＋ Add music</span>';
+ $('gClipCount').textContent=clips.length+' clips · '+audios.length+' audio';
+}
+function showClip(c){
+ const p=$('gPreview');p.innerHTML='';
+ if(c.type==='image'){const im=document.createElement('img');im.src=c.url;p.append(im)}
+ else {const v=document.createElement('video');v.src=c.url;v.controls=true;v.playsInline=true;p.append(v)}
+ $('gTimecode').textContent='00:00 / '+fmt(c.duration||5);
+}
+$('gProMedia').addEventListener('change',e=>{
+ [...e.target.files].forEach(f=>{const url=URL.createObjectURL(f),type=f.type.startsWith('image/')?'image':'video';const c={name:f.name,url,type,duration:type==='image'?5:0};clips.push(c);if(clips.length===1)showClip(c)});
+ drawTracks();e.target.value='';
+});
+$('gProAudio').addEventListener('change',e=>{[...e.target.files].forEach(f=>audios.push({name:f.name,url:URL.createObjectURL(f)}));drawTracks();e.target.value=''});
+$('gAddClip').onclick=()=>$('gProMedia').click();
+$('gPlay').onclick=()=>{const v=$('gPreview').querySelector('video');if(v){if(v.paused)v.play();else v.pause()}else if(clips.length){$('gToolPanel').innerHTML='<b>Preview</b><p>Still image preview selected. Add a video clip to play motion.</p>'}};
+$('gMute').onclick=()=>{const v=$('gPreview').querySelector('video');if(v)v.muted=!v.muted;$('gMute').textContent=v&&v.muted?'🔇':'🔊'};
+$('gFullscreen').onclick=()=>{$('gPreview').requestFullscreen?.()};
+$('gExport').onclick=()=>{const v=$('gPreview').querySelector('video');if(v){const a=document.createElement('a');a.href=v.src;a.download='creatify-preview.webm';a.click()}else $('gToolPanel').innerHTML='<b>Export</b><p>Import a video clip first. Multi-track rendering and final export are still being developed.</p>'};
+$('gBack').onclick=()=>document.querySelector('[data-tab="edit"]')?.click();
+document.querySelectorAll('#page-general [data-tool]').forEach(b=>b.onclick=()=>{
+ const tool=b.dataset.tool,p=$('gToolPanel');
+ const panels={
+ media:`<b>Import media</b><p>Add video clips or photos to your timeline.</p><button id="toolMedia">＋ Add photos / videos</button>`,
+ audio:`<b>Audio library</b><p>Add a song or sound effect as a separate audio track.</p><button id="toolAudio">♫ Add music</button>`,
+ text:`<b>Text overlay</b><p><input id="gOverlayText" placeholder="Type your title" style="padding:9px;width:100%"><button id="addTextClip">Add text track</button></p>`,
+ trim:`<b>Trim & split</b><p>Select a clip in the timeline. Precise trim handles and split editing are coming next.</p>`,
+ effects:`<b>Effects</b><p>Anime impact · Shake · Flash · Glow · Motion blur</p><select><option>Anime impact</option><option>Camera shake</option><option>Flash</option><option>Glow</option><option>Motion blur</option></select>`,
+ filters:`<b>Filters</b><p>Choose a preview look.</p><select id="gPreviewFilter"><option value="none">Original</option><option value="grayscale(1)">B&W</option><option value="saturate(1.8)">Vivid</option><option value="sepia(1)">Sepia</option><option value="contrast(1.4)">Cinematic contrast</option></select>`,
+ adjust:`<b>Adjust</b><p>Brightness <input id="gBrightness" type="range" min="50" max="160" value="100"></p><p>Contrast <input id="gContrast2" type="range" min="50" max="160" value="100"></p>`,
+ chroma:`<b>Chroma key</b><p>Green-screen keying controls.</p><select><option>Green screen</option><option>Blue screen</option></select><p>Key strength <input type="range" min="0" max="100" value="35"></p><small>Pixel-level chroma compositing is not active in this build yet.</small>`,
+ removebg:`<b>AI Background Removal</b><p>Automatic subject cutout requires a segmentation model. This tool is shown as a planned feature and is not active yet.</p>`,
+ speed:`<b>Speed</b><p>Playback speed</p><select id="gSpeedSelect"><option>0.5×</option><option selected>1×</option><option>1.5×</option><option>2×</option><option>3×</option></select>`
+ };
+ p.innerHTML=panels[tool]||'<b>Tool</b>';
+ const tm=$('toolMedia');if(tm)tm.onclick=()=>$('gProMedia').click();
+ const ta=$('toolAudio');if(ta)ta.onclick=()=>$('gProAudio').click();
+ const filt=$('gPreviewFilter');if(filt)filt.onchange=()=>{$('gPreview').style.filter=filt.value==='none'?'none':filt.value};
+ const br=$('gBrightness'),co=$('gContrast2');[br,co].forEach(x=>x&&(x.oninput=()=>{$('gPreview').style.filter=`brightness(${br?.value||100}%) contrast(${co?.value||100}%)`}));
+ const addText=$('addTextClip');if(addText)addText.onclick=()=>{$('gTextTrack').innerHTML='';const d=document.createElement('div');d.className='clip-block';d.textContent=$('gOverlayText').value||'Text';$('gTextTrack').append(d)};
+});
+drawTracks();
 })();
 </script></body></html>
