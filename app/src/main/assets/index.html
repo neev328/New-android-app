@@ -167,6 +167,13 @@ $('speedVal').textContent=Number($('speed').value).toFixed(1)+'×';
 if(mode==='edit'){if(!assets.length){$('aiStatus').textContent='Prompt understood, but first add photos or video clips. Then tap Auto Edit to Beats.';return}if(audioFile&&!audioBuffer){analyse().then(()=>{makeCuts();drawFrame(0)})}else{makeCuts();drawFrame(0)}$('aiStatus').textContent='Prompt applied to the local edit: style '+$('style').value+', transition '+$('transition').value+', cut speed '+$('speed').value+'×. This interprets editing instructions; it does not generate new character motion.';}
 else{$('aiStatus').textContent='Prompt saved. This browser file can interpret edit instructions, but AI image/video generation requires a connected model server. No fake generation has been started.';}
 };
+window.onAiMediaSelected = async function(uri,name,kind){
+ try{
+  if(kind==='audio'){const response=await fetch(uri);const blob=await response.blob();audioFile=new File([blob],name||'music',{type:blob.type||'audio/mpeg'});audioBuffer=null;beats=[];$('songName').textContent='♫ '+(name||'music');$('beatStat').textContent='Beats: analyse needed';setStatus('SONG LOADED');$('aiStatus').textContent='Song added. Tap Analyse Song, then Auto Edit to Beats.';return;}
+  if(kind==='image'){const im=new Image();im.onload=()=>{assets.push({kind:'image',name:name||'photo',el:im,url:uri});cuts=[];updateStats();drawFrame(0);$('aiStatus').textContent='Photo added. Write an edit prompt, then tap Prepare AI request.'};im.onerror=()=>{$('aiStatus').textContent='Could not load this photo. Try another file.'};im.src=uri;}
+  else{const v=document.createElement('video');v.src=uri;v.muted=true;v.playsInline=true;v.onloadedmetadata=()=>{assets.push({kind:'video',name:name||'video',el:v,url:uri});cuts=[];updateStats();drawFrame(0);$('aiStatus').textContent='Video added. Write an edit prompt, then tap Prepare AI request.'};v.onerror=()=>{$('aiStatus').textContent='Could not load this video. Try another file.'};}
+ }catch(err){console.error(err);$('aiStatus').textContent='Could not import this file. Please try again.'}
+};
 function renderAssets(){$('assets').innerHTML=assets.length?assets.map((a,i)=>`<div class="asset"><strong>${i+1}. ${esc(a.name)}</strong><span>${a.kind.toUpperCase()}</span></div>`).join(''):'<div class="small">No media uploaded yet.</div>'}
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('mediaInput').onchange=async e=>{for(const f of e.target.files){const u=URL.createObjectURL(f);urls.push(u);if(f.type.startsWith('image/')){const im=new Image();im.src=u;await im.decode();assets.push({kind:'image',name:f.name,el:im,url:u})}else if(f.type.startsWith('video/')){const v=document.createElement('video');v.src=u;v.muted=true;v.playsInline=true;await new Promise(r=>{v.onloadedmetadata=r;v.onerror=r});assets.push({kind:'video',name:f.name,el:v,url:u})}}cuts=[];updateStats();e.target.value=''};
@@ -244,16 +251,20 @@ updateStats();drawFrame(0);
 })();
 
 // CapCut-inspired General Editor workspace\n
-window.onNativeMediaSelected = function(uri, name, kind) {
-  const c = {name:name || 'media', url:uri, type:kind || 'image', duration:kind==='image'?5:0};
-  if (kind === 'audio') { audios.push(c); drawTracks(); return; }
-  clips.push(c); if (clips.length === 1) showClip(c); drawTracks();
+window.onNativeMediaSelected=function(uri,name,kind){
+ const active=document.querySelector('.tab.active')?.dataset.tab;
+ if(active==='general'&&window.onGeneralMediaSelected){window.onGeneralMediaSelected(uri,name,kind);return;}
+ if(window.onAiMediaSelected)window.onAiMediaSelected(uri,name,kind);
 };
-
 (()=>{
 const $=id=>document.getElementById(id); if(!$('gProMedia')) return;
 let clips=[], audios=[], activeUrl=null, isPlaying=false;
 const fmt=n=>{n=Math.max(0,Math.floor(n));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
+window.onGeneralMediaSelected=function(uri,name,kind){
+ const c={name:name||'media',url:uri,type:kind||'image',duration:kind==='image'?5:0};
+ if(kind==='audio'){audios.push(c);drawTracks();return;}
+ clips.push(c);if(clips.length===1)showClip(c);drawTracks();
+};
 function drawTracks(){
  const vt=$('gVideoTrack'),at=$('gAudioTrack');vt.innerHTML='';at.innerHTML='';
  clips.forEach((c,i)=>{const d=document.createElement('div');d.className='clip-block';if(c.type==='image'){const im=document.createElement('img');im.src=c.url;d.append(im)}else{d.style.background='linear-gradient(90deg,#314c69,#1c2d43)'}const sp=document.createElement('span');sp.textContent=c.name;d.append(sp);d.onclick=()=>showClip(c);vt.append(d)});
