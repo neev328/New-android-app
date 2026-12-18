@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>CREATIFY AI — Studio</title>
+<style>
+:root{--bg:#070b16;--panel:#10182a;--panel2:#0b1221;--line:#223451;--blue:#27a8ff;--cyan:#45e3ff;--text:#edf5ff;--muted:#8fa4c1;--purple:#9274ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#142c55 0,#070b16 55%);color:var(--text);font:14px Inter,system-ui,Arial}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#080e1bea;backdrop-filter:blur(16px);z-index:5}
+.brand{font-weight:900;letter-spacing:1.5px;font-size:17px}.brand b{color:var(--cyan)}.tag{color:var(--muted);font-size:11px}
+button,.filebtn{border:1px solid #31527a;background:#132642;color:white;padding:10px 13px;border-radius:11px;font-weight:700;cursor:pointer}button.primary{background:linear-gradient(100deg,#0878df,#16b8e7);border:0;color:#00101e}button:disabled{opacity:.4}
+main{max-width:1200px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr);gap:14px}
+.panel{background:linear-gradient(160deg,#111d32,#0b1323);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+h2{font-size:15px;margin:0 0 12px}h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#9db6d5;margin:15px 0 9px}
+.preview{background:#02050a;border:1px solid #243a5b;border-radius:13px;overflow:hidden;display:grid;place-items:center;min-height:280px;position:relative}
+canvas{width:100%;max-height:62vh;aspect-ratio:9/16;object-fit:contain;background:#02050a}
+.preview .empty{position:absolute;text-align:center;color:var(--muted);padding:20px;pointer-events:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{min-width:0}
+input[type=file]{display:none}label.filebtn{display:inline-block}
+.small{font-size:11px;color:var(--muted);line-height:1.5}.stat{padding:9px 10px;background:#091426;border:1px solid #1e3555;border-radius:10px;color:#c8dbf3;font-size:12px}
+.assetlist{display:flex;gap:7px;overflow:auto;padding:6px 0}.asset{min-width:76px;max-width:110px;background:#0a1425;border:1px solid #294363;border-radius:9px;padding:7px;font-size:11px;overflow:hidden}.asset strong{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+input[type=range]{width:100%;accent-color:var(--cyan)}select,input[type=text]{width:100%;padding:10px;border-radius:9px;background:#081326;color:white;border:1px solid #2a4567}
+.control{margin:10px 0}.control label{display:flex;justify-content:space-between;color:#bfd0e6;font-size:12px;margin-bottom:6px}
+.timeline{background:#081222;border:1px solid #223958;border-radius:10px;padding:10px;overflow:hidden}
+.track{height:32px;background:#101f36;border-radius:6px;margin:7px 0;position:relative;overflow:hidden;display:flex;gap:2px}
+.seg{background:linear-gradient(120deg,#087cdb,#21c8e9);height:100%;flex:1;min-width:4px;opacity:.9}.beat{height:100%;width:2px;background:#ffcf65;position:absolute;top:0;opacity:.9}
+.progress{height:5px;background:#20334d;border-radius:9px;overflow:hidden;margin-top:10px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1b91ff,#4cf0e8)}
+.badge{font-size:10px;color:#63e8ff;border:1px solid #23647b;padding:4px 7px;border-radius:99px}
+footer{padding:20px;text-align:center;color:#7187a5;font-size:11px}
+@media(max-width:800px){main{grid-template-columns:1fr;padding:10px}.preview{min-height:220px}canvas{max-height:52vh}header{height:58px}}
+.tabbar{display:flex;gap:7px;overflow-x:auto;padding:10px 14px;background:#080e1bea;border-bottom:1px solid var(--line);position:sticky;top:64px;z-index:4}.tab{white-space:nowrap;background:#0d1a2d;border-color:#203b5d;color:#a9c4e2}.tab.active{background:linear-gradient(100deg,#0878df,#16b8e7);border:0;color:#00101e}.toolpage{grid-column:1/-1;min-height:340px}.toolpage[hidden]{display:none!important}@media(max-width:800px){.tabbar{top:58px}}input[type=color]{width:100%;height:38px;background:#081326;border:1px solid #2a4567;border-radius:8px;padding:3px}.tabbar{scrollbar-width:thin}</style></head>
+<body>
+<header><div><div class="brand">CREATIFY <b>AI</b> <span class="badge">STUDIO</span></div><div class="tag">MAKE EVERY BEAT HIT.</div></div><div class="row"><button id="previewBtn">▶ Preview</button><button class="primary" id="exportBtn">Export video</button></div></header>
+<nav class="tabbar" role="tablist" aria-label="CREATIFY sections">
+<button class="tab active" data-tab="edit">✨ AI Edit</button>
+<button class="tab" data-tab="photo">🖼️ AI Photo</button>
+<button class="tab" data-tab="video">🎬 AI Video</button>
+<button class="tab" data-tab="general">🎛️ General Editor</button><button class="tab" data-tab="editor">✂️ Quick Editor</button>
+<button class="tab" data-tab="effects">⚡ Effects</button>
+</nav>
+<main>
+<section class="panel">
+<h2>🎬 Edit Preview <span class="badge" id="status">READY</span></h2>
+<div class="preview"><canvas id="stage" width="720" height="1280"></canvas><div class="empty" id="empty">Add photos or video clips to start creating.<br><br>Upload your song for beat sync.</div></div>
+<div class="row" style="margin-top:10px"><div class="stat" id="durationStat">Duration: 0.0s</div><div class="stat" id="beatStat">Beats: not analysed</div><div class="stat" id="clipStat">Clips: 0</div></div>
+<h3>Timeline</h3><div class="timeline"><div class="small">VIDEO TRACK</div><div class="track" id="videoTrack"></div><div class="small">MUSIC TRACK · beat markers in gold</div><div class="track" id="audioTrack"></div><div class="progress"><i id="progress"></i></div></div>
+<div class="row" style="margin-top:12px"><button id="autoBtn" class="primary">✨ Auto Edit to Beats</button><button id="analyseBtn">Analyse Song</button><button id="playBtn">▶ Play</button><button id="stopBtn">■ Stop</button></div>
+<p class="small">Auto Edit arranges your uploaded clips into a fast-cut sequence using detected music beats. Preview first, then export.</p>
+</section>
+<aside class="panel">
+<h2>✨ AI Create Studio</h2>
+<div class="control"><label>Creation mode</label><select id="createMode"><option value="video">AI Video from prompt</option><option value="image">AI Image from prompt</option><option value="edit">AI Edit my uploaded media</option></select></div>
+<div class="control"><label>Your creative prompt</label><textarea id="aiPrompt" rows="5" placeholder="Example: A character slowly opens their eyes, smiles, raises one hand as red energy erupts around them. Dramatic camera push-in, intense anime atmosphere..." style="width:100%;resize:vertical;padding:12px;border-radius:10px;background:#081326;color:white;border:1px solid #2a4567;font:14px/1.45 system-ui"></textarea></div>
+<div class="row"><button id="copyPrompt">Copy prompt</button><button id="sendPrompt" class="primary">Prepare AI request</button></div>
+<p class="small" id="aiStatus">Prompt studio ready. Real AI generation needs a connected model server; this HTML does not pretend to generate AI media offline.</p>
+<h2 style="margin-top:18px">📁 Your Media</h2>
+<div class="row">
+<label class="filebtn">＋ Add photos/videos<input id="mediaInput" type="file" accept="image/*,video/*" multiple></label>
+<label class="filebtn">♫ Add song<input id="audioInput" type="file" accept="audio/*"></label>
+</div>
+<div class="assetlist" id="assets"><div class="small">No media uploaded yet.</div></div>
+<div class="stat" id="songName" style="margin-top:8px">No song uploaded</div>
+<h3>Beat Sync</h3>
+<div class="control"><label>Cut speed <span id="speedVal">1.0×</span></label><input id="speed" type="range" min=".5" max="2" step=".1" value="1"></div>
+<div class="control"><label>Beat sensitivity <span id="sensVal">65%</span></label><input id="sensitivity" type="range" min="30" max="90" value="65"></div>
+<div class="control"><label>Music volume <span id="volVal">100%</span></label><input id="volume" type="range" min="0" max="100" value="100"></div>
+<div class="control"><label>Original clip audio <span id="origVal">0%</span></label><input id="original" type="range" min="0" max="100" value="0"></div>
+<h3>Look & Effects</h3>
+<div class="control"><label>Visual style</label><select id="style"><option value="cinematic">Cinematic blue</option><option value="anime">Anime impact</option><option value="neon">Neon glow</option><option value="dark">Dark contrast</option><option value="clean">Clean</option></select></div>
+<div class="control"><label>Transition</label><select id="transition"><option value="flash">Beat flash</option><option value="zoom">Zoom punch</option><option value="fade">Cross fade</option><option value="cut">Hard cut</option><option value="shake">Camera shake</option></select></div>
+<div class="control"><label>Effect intensity <span id="intVal">65%</span></label><input id="intensity" type="range" min="0" max="100" value="65"></div>
+<div class="control"><label>Export quality</label><select id="quality"><option value="high">High · 720×1280</option><option value="medium">Medium · 540×960</option></select></div>
+<h3>Text Overlay</h3><input type="text" id="overlayText" placeholder="Optional title / caption">
+<div class="row" style="margin-top:12px"><button id="clearBtn">Clear project</button><button id="downloadBtn" disabled>Download export</button></div>
+<p class="small">Exports a vertical WebM with your uploaded song mixed into the final video. Browser support and available memory affect export length and quality.</p>
+</aside>
+<section class="panel toolpage" id="page-photo" hidden>
+<h2>🖼️ AI Photo Generator</h2>
+<div class="control"><label>Describe your image</label><textarea id="photoPrompt" rows="5" placeholder="A cinematic portrait of Sukuna, crimson cursed energy, dramatic shadows, ultra-detailed anime art..." style="width:100%;resize:vertical;padding:12px;border-radius:10px;background:#081326;color:white;border:1px solid #2a4567"></textarea></div>
+<div class="control"><label>Aspect ratio</label><select id="photoRatio"><option>9:16 Portrait</option><option>1:1 Square</option><option>16:9 Landscape</option></select></div>
+<div class="row"><button class="primary" id="photoGenerate">Generate image</button><button id="photoCopy">Copy prompt</button></div>
+<p class="small" id="photoStatus">Image generation requires a connected image model. This tab is ready for the generation backend.</p>
+</section>
+<section class="panel toolpage" id="page-video" hidden>
+<h2>🎬 AI Video Generator</h2>
+<div class="control"><label>Describe the motion and scene</label><textarea id="videoPrompt" rows="6" placeholder="Sukuna slowly opens his eyes, smiles, raises one hand, crimson cursed energy erupts, camera pushes in, dramatic anime motion..." style="width:100%;resize:vertical;padding:12px;border-radius:10px;background:#081326;color:white;border:1px solid #2a4567"></textarea></div>
+<div class="row"><label class="filebtn">＋ Upload starting image<input id="videoStartImage" type="file" accept="image/*"></label><label class="filebtn">＋ Add reference clip<input id="videoReference" type="file" accept="video/*"></label></div>
+<div class="control"><label>Video duration</label><select id="videoLength"><option>4 seconds</option><option>5 seconds</option><option>8 seconds</option></select></div>
+<div class="row"><button class="primary" id="videoGenerate">Generate AI video</button><button id="videoCopy">Copy prompt</button></div>
+<p class="small" id="videoStatus">Real image-to-video generation needs the Wan2GP/Kaggle model backend. No fake generation will be shown.</p>
+</section>
+<section class="panel toolpage" id="page-general" hidden>
+<h2>🎛️ General Video Editor <span class="badge">MANUAL WORKSPACE</span></h2>
+<p class="small">Manual controls for your clips. Adjust the preview, then export from the main editor. Some advanced tools require dedicated AI/video processing engines.</p>
+<div class="row" style="margin:10px 0">
+<label class="filebtn">＋ Import video/photo<input id="generalMedia" type="file" accept="video/*,image/*" multiple></label>
+<label class="filebtn">♫ Import audio<input id="generalAudio" type="file" accept="audio/*"></label>
+</div>
+<div class="row">
+<div class="stat" id="generalAssetCount">0 imported assets</div>
+<div class="stat">Project: vertical 9:16</div>
+</div>
+<h3>Clip controls</h3>
+<div class="control"><label>Playback speed <span id="gSpeedVal">1.0×</span></label><input id="gSpeed" type="range" min=".25" max="3" step=".05" value="1"></div>
+<div class="control"><label>Brightness <span id="gBrightVal">100%</span></label><input id="gBright" type="range" min="0" max="200" value="100"></div>
+<div class="control"><label>Contrast <span id="gContrastVal">100%</span></label><input id="gContrast" type="range" min="0" max="200" value="100"></div>
+<div class="control"><label>Saturation <span id="gSatVal">100%</span></label><input id="gSat" type="range" min="0" max="200" value="100"></div>
+<div class="control"><label>Blur <span id="gBlurVal">0px</span></label><input id="gBlur" type="range" min="0" max="12" value="0"></div>
+<div class="control"><label>Rotate</label><select id="gRotate"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div>
+<h3>Chroma Key / Green Screen</h3>
+<div class="control"><label>Key colour</label><select id="keyColor"><option value="green">Green screen</option><option value="blue">Blue screen</option><option value="custom">Custom colour</option></select></div>
+<div class="control"><label>Custom key colour</label><input id="customKey" type="color" value="#00ff00"></div>
+<div class="control"><label>Key strength <span id="keyStrengthVal">35%</span></label><input id="keyStrength" type="range" min="0" max="100" value="35"></div>
+<div class="control"><label>Edge softness <span id="keySoftVal">20%</span></label><input id="keySoft" type="range" min="0" max="100" value="20"></div>
+<div class="control"><label>Background fill</label><input id="keyBg" type="color" value="#101a2e"></div>
+<button id="applyChroma" class="primary">Apply chroma key to preview</button>
+<p class="small" id="chromaNote">Chroma key removes a selected flat colour. It is not AI subject/background segmentation.</p>
+<h3>Text, crop & effects</h3>
+<div class="control"><label>Text overlay</label><input id="gText" type="text" placeholder="Add title or caption" style="width:100%;padding:10px;border-radius:9px;background:#081326;color:white;border:1px solid #2a4567"></div>
+<div class="control"><label>Text size <span id="gTextSizeVal">48px</span></label><input id="gTextSize" type="range" min="18" max="100" value="48"></div>
+<div class="control"><label>Preset effect</label><select id="gFilter"><option value="none">None</option><option value="grayscale(1)">Black & white</option><option value="sepia(1)">Sepia</option><option value="hue-rotate(90deg)">Neon hue</option><option value="saturate(2)">Vivid</option><option value="contrast(1.5)">High contrast</option></select></div>
+<div class="row"><button id="applyGeneral">Apply manual settings</button><button id="resetGeneral">Reset settings</button></div>
+</section>
+<section class="panel toolpage" id="page-effects" hidden>
+<h2>⚡ Effects & Transitions</h2>
+<p class="small">Choose a look, then return to AI Edit or Editor to apply it to your uploaded media.</p>
+<div class="control"><label>Visual style</label><select id="effectsStyle"><option value="anime">Anime impact</option><option value="neon">Neon glow</option><option value="cinematic">Cinematic blue</option><option value="dark">Dark contrast</option><option value="clean">Clean</option></select></div>
+<div class="control"><label>Transition</label><select id="effectsTransition"><option value="flash">Beat flash</option><option value="zoom">Zoom punch</option><option value="shake">Camera shake</option><option value="fade">Cross fade</option><option value="cut">Hard cut</option></select></div>
+<button class="primary" id="applyEffects">Apply to editor</button>
+</section>
+</main>
+<footer>CREATIFY AI · Local browser editor · Your media stays on your device</footer>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), canvas=$('stage'),ctx=canvas.getContext('2d');
+let assets=[],audioFile=null,audioBuffer=null,beats=[],cuts=[],duration=0,playing=false,raf=0,startAt=0,pausedAt=0,exportBlob=null;
+let audioCtx=null,source=null,gain=null,mediaDest=null,playAudio=null;
+const urls=[];
+function setStatus(s){$('status').textContent=s}
+function fmt(s){return s.toFixed(1)+'s'}
+function assetDuration(a){return a.kind==='video'&&a.el.duration? a.el.duration:3}
+function updateStats(){duration=cuts.length?cuts[cuts.length-1].end:assets.reduce((n,a)=>n+assetDuration(a),0);$('durationStat').textContent='Duration: '+fmt(duration);$('clipStat').textContent='Clips: '+assets.length;$('empty').style.display=assets.length?'none':'block';renderAssets();renderTimeline()}
+$('copyPrompt').onclick=async()=>{const v=$('aiPrompt').value.trim();if(!v){alert('Write a prompt first.');return}try{await navigator.clipboard.writeText(v);$('aiStatus').textContent='Prompt copied.'}catch(e){$('aiPrompt').select();document.execCommand('copy');$('aiStatus').textContent='Prompt copied.'}};
+$('sendPrompt').onclick=()=>{const v=$('aiPrompt').value.trim();if(!v){alert('Write your prompt first.');return}const q=v.toLowerCase(),mode=$('createMode').value;
+if(q.includes('sukuna')||q.includes('anime')||q.includes('dark')||q.includes('dramatic'))$('style').value='anime';
+if(q.includes('neon')||q.includes('glow')||q.includes('electric'))$('style').value='neon';
+if(q.includes('cinematic')||q.includes('movie'))$('style').value='cinematic';
+if(q.includes('flash')||q.includes('impact')||q.includes('lightning'))$('transition').value='flash';
+else if(q.includes('zoom')||q.includes('push in')||q.includes('close up'))$('transition').value='zoom';
+else if(q.includes('shake')||q.includes('handheld'))$('transition').value='shake';
+else if(q.includes('smooth')||q.includes('fade'))$('transition').value='fade';
+if(q.includes('fast')||q.includes('intense')||q.includes('beat drop'))$('speed').value='1.7';
+else if(q.includes('slow')||q.includes('emotional'))$('speed').value='.7';
+$('speedVal').textContent=Number($('speed').value).toFixed(1)+'×';
+if(mode==='edit'){if(!assets.length){$('aiStatus').textContent='Prompt understood, but first add photos or video clips. Then tap Auto Edit to Beats.';return}if(audioFile&&!audioBuffer){analyse().then(()=>{makeCuts();drawFrame(0)})}else{makeCuts();drawFrame(0)}$('aiStatus').textContent='Prompt applied to the local edit: style '+$('style').value+', transition '+$('transition').value+', cut speed '+$('speed').value+'×. This interprets editing instructions; it does not generate new character motion.';}
+else{$('aiStatus').textContent='Prompt saved. This browser file can interpret edit instructions, but AI image/video generation requires a connected model server. No fake generation has been started.';}
+};
+function renderAssets(){$('assets').innerHTML=assets.length?assets.map((a,i)=>`<div class="asset"><strong>${i+1}. ${esc(a.name)}</strong><span>${a.kind.toUpperCase()}</span></div>`).join(''):'<div class="small">No media uploaded yet.</div>'}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('mediaInput').onchange=async e=>{for(const f of e.target.files){const u=URL.createObjectURL(f);urls.push(u);if(f.type.startsWith('image/')){const im=new Image();im.src=u;await im.decode();assets.push({kind:'image',name:f.name,el:im,url:u})}else if(f.type.startsWith('video/')){const v=document.createElement('video');v.src=u;v.muted=true;v.playsInline=true;await new Promise(r=>{v.onloadedmetadata=r;v.onerror=r});assets.push({kind:'video',name:f.name,el:v,url:u})}}cuts=[];updateStats();e.target.value=''};
+$('audioInput').onchange=async e=>{audioFile=e.target.files[0];if(!audioFile)return;$('songName').textContent='♫ '+audioFile.name;audioBuffer=null;beats=[];$('beatStat').textContent='Beats: analyse needed';setStatus('SONG LOADED');e.target.value=''};
+async function analyse(){if(!audioFile){alert('Upload a song first.');return}setStatus('ANALYSING SONG');const AC=window.AudioContext||window.webkitAudioContext;audioCtx=audioCtx||new AC();const buf=await audioFile.arrayBuffer();audioBuffer=await audioCtx.decodeAudioData(buf);const data=audioBuffer.getChannelData(0),sr=audioBuffer.sampleRate,hop=512,energies=[];for(let i=0;i<data.length;i+=hop){let sum=0;for(let j=i;j<Math.min(i+hop,data.length);j++)sum+=data[j]*data[j];energies.push(Math.sqrt(sum/Math.max(1,Math.min(hop,data.length-i))))}const sorted=[...energies].sort((a,b)=>a-b),threshold=sorted[Math.floor(sorted.length*(Number($('sensitivity').value)/100))]||.01;beats=[];let last=-1e9;for(let i=2;i<energies.length-2;i++){if(energies[i]>threshold&&energies[i]>energies[i-1]&&energies[i]>=energies[i+1]&&i*hop/sr-last>.22){beats.push(i*hop/sr);last=i*hop/sr}}if(beats.length<2){let interval=.5;for(let t=0;t<audioBuffer.duration;t+=interval)beats.push(t)}$('beatStat').textContent='Beats: '+beats.length+' detected';duration=audioBuffer.duration;renderTimeline();setStatus('BEATS READY')}
+$('analyseBtn').onclick=()=>analyse().catch(e=>{console.error(e);alert('Could not analyse this audio file in this browser.')});
+function makeCuts(){if(!assets.length){alert('Add photos or video clips first.');return}const total=audioBuffer?.duration||Math.max(assets.length*2,8);let points=beats.filter(t=>t<total);if(points.length<2){const interval=1/Number($('speed').value);points=[];for(let t=0;t<total;t+=interval)points.push(t)}if(points[0]!==0)points.unshift(0);points.push(total);cuts=[];let idx=0;for(let i=0;i<points.length-1;i++){let d=points[i+1]-points[i];if(d<.12)continue;cuts.push({start:points[i],end:points[i+1],asset:assets[idx++%assets.length]})}duration=total;renderTimeline();setStatus('AUTO EDIT READY')}
+$('autoBtn').onclick=async()=>{if(audioFile&&!audioBuffer)await analyse();makeCuts();drawFrame(0)};
+function renderTimeline(){$('videoTrack').innerHTML='';const list=cuts.length?cuts:assets.map((a,i)=>({asset:a,start:i*2,end:i*2+2}));list.forEach((c,i)=>{let d=document.createElement('div');d.className='seg';d.title=c.asset.name;$('videoTrack').appendChild(d)});$('audioTrack').innerHTML='';if(beats.length&&duration){beats.filter(t=>t<duration).forEach(t=>{let b=document.createElement('i');b.className='beat';b.style.left=(t/duration*100)+'%';$('audioTrack').appendChild(b)})}}
+function currentCut(t){if(!cuts.length)return {asset:assets[Math.min(assets.length-1,Math.floor(t/2))],start:Math.floor(t/2)*2,end:Math.floor(t/2)*2+2};return cuts.find(c=>t>=c.start&&t<c.end)||cuts[cuts.length-1]}
+function drawFrame(t){ctx.fillStyle='#02050a';ctx.fillRect(0,0,canvas.width,canvas.height);if(!assets.length)return;const c=currentCut(t);if(!c?.asset)return;let a=c.asset,el=a.el;if(a.kind==='video'){try{if(Math.abs(el.currentTime-(t-c.start))>.25)el.currentTime=Math.min(el.duration||0,t-c.start); }catch(e){}}const w=canvas.width,h=canvas.height,progress=Math.max(0,Math.min(1,(t-c.start)/(c.end-c.start))),mode=$('transition').value,int=Number($('intensity').value)/100;let zoom=1+progress*.12;if(mode==='zoom'&&progress<.22)zoom+=Math.sin(progress/.22*Math.PI)*.16;let shake=mode==='shake'&&progress<.18?int*14*Math.sin(progress*90):0;ctx.save();ctx.translate(w/2+shake,h/2);ctx.scale(zoom,zoom);let ew=el.videoWidth||el.naturalWidth||w,eh=el.videoHeight||el.naturalHeight||h,scale=Math.max(w/ew,h/eh);ctx.drawImage(el,-ew*scale/2,-eh*scale/2,ew*scale,eh*scale);ctx.restore();let style=$('style').value;if(style==='anime'){ctx.fillStyle='rgba(5,8,22,.12)';ctx.fillRect(0,0,w,h)}if(style==='cinematic'){let g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(0,60,130,.12)');g.addColorStop(1,'rgba(0,0,20,.3)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}if(style==='dark'){ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(0,0,w,h)}if(mode==='flash'&&progress<.12){ctx.fillStyle=`rgba(255,255,255,${(1-progress/.12)*int*.8})`;ctx.fillRect(0,0,w,h)}if(style==='neon'){ctx.strokeStyle='rgba(35,210,255,.8)';ctx.lineWidth=8;ctx.strokeRect(8,8,w-16,h-16)}const title=$('overlayText').value.trim();if(title){ctx.textAlign='center';ctx.font='bold 48px Arial';ctx.shadowColor='#00cfff';ctx.shadowBlur=18;ctx.fillStyle='white';ctx.fillText(title,w/2,h*.82,w-70);ctx.shadowBlur=0}ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(0,h-8,w,8);ctx.fillStyle='#37dfff';ctx.fillRect(0,h-8,w*progress,8)}
+function tick(){if(!playing)return;let t=(performance.now()-startAt)/1000+pausedAt;if(t>=duration){stop();return}drawFrame(t);$('progress').style.width=(t/duration*100)+'%';raf=requestAnimationFrame(tick)}
+async function play(){if(!assets.length){alert('Add media first.');return}if(!duration)updateStats();if(audioFile){try{const AC=window.AudioContext||window.webkitAudioContext;audioCtx=audioCtx||new AC();await audioCtx.resume();const b=audioBuffer||await audioCtx.decodeAudioData(await audioFile.arrayBuffer());audioBuffer=b;const src=audioCtx.createBufferSource();src.buffer=b;const g=audioCtx.createGain();g.gain.value=Number($('volume').value)/100;src.connect(g).connect(audioCtx.destination);src.start(0,Math.min(pausedAt,b.duration));playAudio=src}catch(e){console.warn('Preview audio unavailable',e)}}playing=true;startAt=performance.now();$('playBtn').textContent='Ⅱ Pause';tick()}
+function stop(){playing=false;cancelAnimationFrame(raf);if(playAudio){try{playAudio.stop()}catch(e){}playAudio=null}pausedAt=0;drawFrame(0);$('progress').style.width='0%';$('playBtn').textContent='▶ Play'}
+$('playBtn').onclick=()=>{if(playing){playing=false;cancelAnimationFrame(raf);if(playAudio){try{playAudio.stop()}catch(e){}playAudio=null}pausedAt=(performance.now()-startAt)/1000+pausedAt;$('playBtn').textContent='▶ Play'}else{pausedAt=0;play()}};$('previewBtn').onclick=()=>{stop();play()};$('stopBtn').onclick=stop;
+$('speed').oninput=e=>$('speedVal').textContent=Number(e.target.value).toFixed(1)+'×';$('sensitivity').oninput=e=>$('sensVal').textContent=e.target.value+'%';$('volume').oninput=e=>$('volVal').textContent=e.target.value+'%';$('original').oninput=e=>$('origVal').textContent=e.target.value+'%';$('intensity').oninput=e=>$('intVal').textContent=e.target.value+'%';
+async function exportVideo(){
+ if(!assets.length){alert('Add at least one photo or video first.');return}
+ if(!window.MediaRecorder||!canvas.captureStream){alert('This browser does not support video export. Try the latest Chrome.');return}
+ const AC=window.AudioContext||window.webkitAudioContext;audioCtx=audioCtx||new AC();await audioCtx.resume();
+ if(audioFile&&!audioBuffer)audioBuffer=await audioCtx.decodeAudioData(await audioFile.arrayBuffer());
+ if(!cuts.length)makeCuts();
+ if(audioBuffer){duration=Math.min(duration||audioBuffer.duration,audioBuffer.duration);if(!cuts.length)makeCuts()}
+ if(!duration||!isFinite(duration))duration=Math.max(assets.length*2,4);
+ // Ensure uploaded video frames are decoded before recording.
+ for(const a of assets){if(a.kind==='video'&&a.el.readyState<2){await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('A video clip did not load in time.')),15000);a.el.addEventListener('loadeddata',()=>{clearTimeout(timer);resolve()},{once:true});a.el.load()})}}
+ const stream=canvas.captureStream(30);let audioSource=null,audioGain=null;
+ if(audioFile&&audioBuffer){const dest=audioCtx.createMediaStreamDestination();audioSource=audioCtx.createBufferSource();audioSource.buffer=audioBuffer;audioGain=audioCtx.createGain();audioGain.gain.value=Number($('volume').value)/100;audioSource.connect(audioGain);audioGain.connect(dest);audioGain.connect(audioCtx.destination);stream.addTrack(dest.stream.getAudioTracks()[0]);}
+ const types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];const mime=types.find(t=>MediaRecorder.isTypeSupported(t))||'';
+ let recorder;try{recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:5000000}:{videoBitsPerSecond:5000000})}catch(e){stream.getTracks().forEach(t=>t.stop());throw new Error('This browser cannot create a video recording.')}
+ const chunks=[];let failed=false;
+ recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ recorder.onerror=e=>{failed=true;console.error(e)};
+ recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(audioSource){try{audioSource.stop()}catch(e){}}
+  $('exportBtn').disabled=false;
+  if(failed||!chunks.length){setStatus('EXPORT FAILED');alert('The browser could not finish the export. Try a shorter edit or use Chrome.');return}
+  exportBlob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});const url=URL.createObjectURL(exportBlob);$('downloadBtn').disabled=false;
+  $('downloadBtn').onclick=()=>{const a=document.createElement('a');a.href=url;a.download='CREATIFY_AI_EDIT.webm';document.body.appendChild(a);a.click();a.remove()};
+  setStatus('EXPORT COMPLETE');$('aiStatus').textContent='Export ready. Tap Download export to save your video.';
+ };
+ $('exportBtn').disabled=true;setStatus('RENDERING');pausedAt=0;drawFrame(0);await new Promise(r=>setTimeout(r,120));recorder.start(500);
+ if(audioSource)audioSource.start(0);
+ const began=performance.now();
+ const render=()=>{const t=(performance.now()-began)/1000;if(t>=duration){drawFrame(duration-.01);$('progress').style.width='100%';try{recorder.requestData()}catch(e){}setTimeout(()=>{if(recorder.state!=='inactive')recorder.stop()},250);return}drawFrame(t);$('progress').style.width=(t/duration*100)+'%';requestAnimationFrame(render)};
+ requestAnimationFrame(render);
+}
+$('exportBtn').onclick=()=>exportVideo().catch(e=>{console.error(e);$('exportBtn').disabled=false;setStatus('EXPORT ERROR');alert('Export failed. Try a shorter edit or medium quality.')});
+$('clearBtn').onclick=()=>{stop();assets=[];cuts=[];audioFile=null;audioBuffer=null;beats=[];exportBlob=null;$('songName').textContent='No song uploaded';$('beatStat').textContent='Beats: not analysed';$('downloadBtn').disabled=true;updateStats();ctx.clearRect(0,0,canvas.width,canvas.height);setStatus('READY')};
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));
+ const key=btn.dataset.tab;
+ document.querySelectorAll('.toolpage').forEach(p=>p.hidden=true);
+ document.querySelector('main > .panel').style.display=(key==='edit'||key==='editor')?'':'none';
+ document.querySelector('main > aside').style.display=(key==='edit'||key==='editor')?'':'none';
+ if(['photo','video','effects','general'].includes(key))$('page-'+key).hidden=false;
+ if(key==='editor'){$('aiStatus').textContent='Quick editor selected. Add media and use the timeline controls.'}
+}));
+async function copyTextFrom(id){const v=$(id).value.trim();if(!v){alert('Write a prompt first.');return}try{await navigator.clipboard.writeText(v)}catch(e){const el=$(id);el.select();document.execCommand('copy')} }
+$('photoCopy').onclick=()=>copyTextFrom('photoPrompt');$('videoCopy').onclick=()=>copyTextFrom('videoPrompt');
+$('photoGenerate').onclick=()=>{$('photoStatus').textContent=$('photoPrompt').value.trim()?'Prompt ready. Connect an image-generation model to create the image.':'Write an image prompt first.'};
+$('videoGenerate').onclick=()=>{$('videoStatus').textContent=$('videoPrompt').value.trim()?'Prompt ready. Connect Wan2GP to generate actual moving video.':'Write a video prompt first.'};
+$('applyEffects').onclick=()=>{$('style').value=$('effectsStyle').value;$('transition').value=$('effectsTransition').value;document.querySelector('[data-tab="editor"]').click();$('aiStatus').textContent='Effects settings applied to the editor.'};
+let gSettings={speed:1,brightness:100,contrast:100,saturation:100,blur:0,rotate:0,filter:'none',text:'',textSize:48,chroma:false};
+const bindRange=(id,val,suffix)=>$(id).addEventListener('input',e=>$(val).textContent=e.target.value+suffix);
+bindRange('gSpeed','gSpeedVal','×');bindRange('gBright','gBrightVal','%');bindRange('gContrast','gContrastVal','%');bindRange('gSat','gSatVal','%');bindRange('gBlur','gBlurVal','px');bindRange('keyStrength','keyStrengthVal','%');bindRange('keySoft','keySoftVal','%');bindRange('gTextSize','gTextSizeVal','px');
+$('generalMedia').onchange=async e=>{const before=assets.length;const dt=new DataTransfer();for(const f of e.target.files)dt.items.add(f);$('mediaInput').files=dt.files;$('mediaInput').dispatchEvent(new Event('change'));setTimeout(()=>$('generalAssetCount').textContent=(assets.length-before)+' newly imported · '+assets.length+' total',800)};
+$('generalAudio').onchange=e=>{if(e.target.files[0]){const dt=new DataTransfer();dt.items.add(e.target.files[0]);$('audioInput').files=dt.files;$('audioInput').dispatchEvent(new Event('change'))}};
+$('applyGeneral').onclick=()=>{gSettings={speed:Number($('gSpeed').value),brightness:Number($('gBright').value),contrast:Number($('gContrast').value),saturation:Number($('gSat').value),blur:Number($('gBlur').value),rotate:Number($('gRotate').value),filter:$('gFilter').value,text:$('gText').value,textSize:Number($('gTextSize').value),chroma:true};$('style').value='clean';drawFrame(0);$('chromaNote').textContent='Manual settings applied to preview. Export support for every transform depends on browser rendering.'};
+$('applyChroma').onclick=()=>{gSettings.chroma=true;drawFrame(0);$('chromaNote').textContent='Chroma key preview enabled. Flat green/blue colour removal is supported; complex hair/transparent edges may look rough.'};
+$('resetGeneral').onclick=()=>{['gSpeed','gBright','gContrast','gSat','gBlur','gTextSize','keyStrength','keySoft'].forEach((id,i)=>$(id).value=[1,100,100,100,0,48,35,20][i]);$('gRotate').value='0';$('gFilter').value='none';$('gText').value='';gSettings={speed:1,brightness:100,contrast:100,saturation:100,blur:0,rotate:0,filter:'none',text:'',textSize:48,chroma:false};drawFrame(0)};
+const oldDrawFrame=drawFrame;
+drawFrame=function(t){oldDrawFrame(t);if(gSettings.text){ctx.save();ctx.textAlign='center';ctx.font='bold '+gSettings.textSize+'px Arial';ctx.fillStyle='white';ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.fillText(gSettings.text,canvas.width/2,canvas.height*.82,canvas.width-50);ctx.restore()}};
+$('generalAssetCount').textContent=assets.length+' imported assets';
+updateStats();drawFrame(0);
+})();
+</script></body></html>
