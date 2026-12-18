@@ -32,17 +32,14 @@ public class MainActivity extends Activity {
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (uploadMessage != null) uploadMessage.onReceiveValue(null);
                 uploadMessage = callback;
-
-                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("*/*");
-                intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
-                    "image/*", "video/*", "audio/*"
-                });
-                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
-
                 try {
-                    startActivityForResult(Intent.createChooser(intent, "Choose photos, videos or music"), FILE_CHOOSER_REQUEST);
+                    // Let Android choose the correct media provider (Gallery, Photos, or Files)
+                    // using the exact MIME types requested by the HTML input element.
+                    Intent intent = params.createIntent();
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,
+                        params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+                    startActivityForResult(intent, FILE_CHOOSER_REQUEST);
                     return true;
                 } catch (Exception e) {
                     if (uploadMessage != null) uploadMessage.onReceiveValue(null);
