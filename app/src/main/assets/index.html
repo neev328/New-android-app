@@ -152,6 +152,9 @@ function setStatus(s){$('status').textContent=s}
 function fmt(s){return s.toFixed(1)+'s'}
 function assetDuration(a){return a.kind==='video'&&a.el.duration? a.el.duration:3}
 function updateStats(){duration=cuts.length?cuts[cuts.length-1].end:assets.reduce((n,a)=>n+assetDuration(a),0);$('durationStat').textContent='Duration: '+fmt(duration);$('clipStat').textContent='Clips: '+assets.length;$('empty').style.display=assets.length?'none':'block';renderAssets();renderTimeline()}
+// Use Android's native picker for AI Edit imports inside the APK.
+$('mediaInput').parentElement.addEventListener('click',e=>{if(window.NativeMediaPicker){e.preventDefault();NativeMediaPicker.openMedia()}});
+$('audioInput').parentElement.addEventListener('click',e=>{if(window.NativeMediaPicker){e.preventDefault();NativeMediaPicker.openAudio()}});
 $('copyPrompt').onclick=async()=>{const v=$('aiPrompt').value.trim();if(!v){alert('Write a prompt first.');return}try{await navigator.clipboard.writeText(v);$('aiStatus').textContent='Prompt copied.'}catch(e){$('aiPrompt').select();document.execCommand('copy');$('aiStatus').textContent='Prompt copied.'}};
 $('sendPrompt').onclick=()=>{const v=$('aiPrompt').value.trim();if(!v){alert('Write your prompt first.');return}const q=v.toLowerCase(),mode=$('createMode').value;
 if(q.includes('sukuna')||q.includes('anime')||q.includes('dark')||q.includes('dramatic'))$('style').value='anime';
