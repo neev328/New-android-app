@@ -10,6 +10,7 @@ import android.webkit.ValueCallback;
 import android.content.Intent;
 import android.net.Uri;
 import android.content.ClipData;
+import android.widget.Toast;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -25,7 +26,6 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
-
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -33,22 +33,25 @@ public class MainActivity extends Activity {
                 if (uploadMessage != null) uploadMessage.onReceiveValue(null);
                 uploadMessage = callback;
                 try {
-                    // Let Android choose the correct media provider (Gallery, Photos, or Files)
-                    // using the exact MIME types requested by the HTML input element.
-                    Intent intent = params.createIntent();
-                    intent.addCategory(Intent.CATEGORY_OPENABLE);
-                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,
+                    // Use Android's system content picker rather than relying on WebView's
+                    // generated intent, which can fail on some Samsung/Android builds.
+                    Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
+                    pick.addCategory(Intent.CATEGORY_OPENABLE);
+                    pick.setType("*/*");
+                    pick.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*", "audio/*"});
+                    pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,
                         params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
-                    startActivityForResult(intent, FILE_CHOOSER_REQUEST);
+                    Intent chooser = Intent.createChooser(pick, "Choose media for CREATIFY AI");
+                    startActivityForResult(chooser, FILE_CHOOSER_REQUEST);
                     return true;
                 } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Unable to open media picker: " + e.getMessage(), Toast.LENGTH_LONG).show();
                     if (uploadMessage != null) uploadMessage.onReceiveValue(null);
                     uploadMessage = null;
                     return false;
                 }
             }
         });
-
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
     }
@@ -62,9 +65,7 @@ public class MainActivity extends Activity {
                 if (data.getClipData() != null) {
                     ClipData clip = data.getClipData();
                     results = new Uri[clip.getItemCount()];
-                    for (int i = 0; i < clip.getItemCount(); i++) {
-                        results[i] = clip.getItemAt(i).getUri();
-                    }
+                    for (int i = 0; i < clip.getItemCount(); i++) results[i] = clip.getItemAt(i).getUri();
                 } else if (data.getData() != null) {
                     results = new Uri[]{data.getData()};
                 }
@@ -74,8 +75,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    @Override
-    public void onBackPressed() {
+    @Override public void onBackPressed() {
         if (webView != null && webView.canGoBack()) webView.goBack();
         else super.onBackPressed();
     }
